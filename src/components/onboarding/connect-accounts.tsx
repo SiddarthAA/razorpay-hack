@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Ticket } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { GithubIcon, LinkedinIcon, XIcon } from "@/components/social-icons";
 import type { WizardData } from "./types";
 
@@ -25,8 +26,27 @@ export function ConnectAccounts({
 }) {
   const connectedCount = PROVIDERS.filter((p) => data[p.key]).length;
 
+  const hasCode = Boolean(data.eventCode.trim());
+
   return (
     <div className="space-y-5">
+      <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+        <label htmlFor="eventCode" className="flex items-center gap-2 text-sm font-medium">
+          <Ticket className="size-4 text-primary" /> Event code
+        </label>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Enter the code from the organiser to join the room (e.g. BLR2026).
+        </p>
+        <Input
+          id="eventCode"
+          value={data.eventCode}
+          onChange={(e) => onConnect("eventCode", e.target.value)}
+          placeholder="Event code"
+          autoCapitalize="characters"
+          className="mt-2 uppercase"
+        />
+      </div>
+
       <div className="space-y-3">
         {PROVIDERS.map(({ key, label, handle, Icon }) => {
           const connected = Boolean(data[key]);
@@ -79,11 +99,8 @@ export function ConnectAccounts({
           : "Optional — your agent can represent you without these."}
       </p>
 
-      <div className="flex items-center justify-between gap-3">
-        <Button variant="ghost" className="text-muted-foreground" onClick={onNext}>
-          Skip for now
-        </Button>
-        <Button onClick={onNext}>
+      <div className="flex items-center justify-end gap-3">
+        <Button onClick={onNext} disabled={!hasCode}>
           Continue
           <ArrowRight />
         </Button>

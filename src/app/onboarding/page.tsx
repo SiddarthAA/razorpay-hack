@@ -45,6 +45,15 @@ export default function OnboardingPage() {
     setSubmitting(true);
     const profile = buildProfile(data);
     try {
+      const joinRes = await fetch("/api/events/join", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: data.eventCode }),
+      });
+      if (!joinRes.ok) {
+        const j = await joinRes.json().catch(() => ({}));
+        throw new Error(j.error || "Invalid event code");
+      }
       const res = await fetch("/api/onboarding", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -64,9 +73,9 @@ export default function OnboardingPage() {
       });
       if (!res.ok) throw new Error("Request failed");
       toast.success("You're in! Welcome to the room.");
-      router.push("/");
-    } catch {
-      toast.error("Couldn't save your profile. Please try again.");
+      router.push("/room");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't save your profile. Please try again.");
       setSubmitting(false);
     }
   }

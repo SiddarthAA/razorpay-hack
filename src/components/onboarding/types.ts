@@ -3,6 +3,7 @@ import type { Profile } from "@/lib/types";
 // Data collected across the onboarding wizard. `wants`/`offers` are kept as raw
 // comma-separated strings while editing and split into arrays on submit.
 export interface WizardData {
+  eventCode: string;
   githubHandle: string;
   linkedinHandle: string;
   twitterHandle: string;
@@ -14,6 +15,7 @@ export interface WizardData {
 }
 
 export const emptyWizardData: WizardData = {
+  eventCode: "",
   githubHandle: "",
   linkedinHandle: "",
   twitterHandle: "",
