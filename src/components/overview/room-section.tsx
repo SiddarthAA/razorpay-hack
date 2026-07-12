@@ -2,13 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Check, Loader2, Search, UserPlus, Users } from "lucide-react";
+import { Check, Loader2, Plus, Search, UserPlus, Users } from "lucide-react";
 import type { Profile } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileCard } from "@/components/profile-card";
+import { PixelHeading } from "@/components/brand/pixel-heading";
+import { SectionLabel } from "@/components/brand/section-label";
 import { AttendeeSheet } from "@/components/overview/attendee-sheet";
 
 function ConnectButton({
@@ -32,6 +34,7 @@ function ConnectButton({
         e.stopPropagation();
         onConnect(profile);
       }}
+      className="rounded-full font-mono text-[11px] uppercase tracking-[0.12em]"
     >
       {requested ? (
         <>
@@ -58,7 +61,7 @@ function AttendeeCardSkeleton() {
             <Skeleton className="h-4 w-32" />
             <Skeleton className="h-3 w-40" />
           </div>
-          <Skeleton className="h-7 w-20 rounded-lg" />
+          <Skeleton className="h-7 w-20 rounded-full" />
         </div>
         <div className="space-y-1.5">
           <Skeleton className="h-5 w-full rounded-full" />
@@ -120,13 +123,14 @@ export function RoomSection() {
 
   return (
     <section className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight">In the room</h2>
-          <p className="text-sm text-muted-foreground">
+          <SectionLabel index="02">ATTENDEE DIRECTORY</SectionLabel>
+          <PixelHeading className="mt-2 text-xl text-foreground sm:text-2xl">In the room</PixelHeading>
+          <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
             {count === null
-              ? "Loading attendees…"
-              : `${count} ${count === 1 ? "person" : "people"} ready to connect`}
+              ? "> scanning attendees…"
+              : `> ${count} ${count === 1 ? "person" : "people"} ready to connect`}
           </p>
         </div>
         <div className="relative w-full sm:max-w-xs">
@@ -136,10 +140,10 @@ export function RoomSection() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by name, skill, or need…"
             aria-label="Search attendees"
-            className="h-9 pr-8 pl-8"
+            className="h-9 pr-8 pl-8 font-mono text-xs"
           />
           {searching && (
-            <Loader2 className="absolute top-1/2 right-2.5 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+            <Loader2 className="absolute top-1/2 right-2.5 size-4 -translate-y-1/2 animate-spin text-primary" />
           )}
         </div>
       </div>
@@ -151,17 +155,29 @@ export function RoomSection() {
           ))}
         </div>
       ) : attendees.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-            <div className="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <Card className="relative">
+          <Plus
+            aria-hidden
+            className="pointer-events-none absolute right-4 top-4 size-4 text-muted-foreground/40"
+          />
+          <CardContent className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+            <div className="flex size-11 items-center justify-center rounded-full border border-border bg-muted/40 text-muted-foreground">
               <Users className="size-5" />
             </div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+              No signal // 0 matches
+            </p>
             <p className="font-medium">No one matches “{query}” yet</p>
             <p className="max-w-sm text-sm text-muted-foreground">
               Try a different name, skill, or need — or clear the search to see everyone in the room.
             </p>
             {query && (
-              <Button variant="outline" size="sm" className="mt-1" onClick={() => setQuery("")}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-1 rounded-full font-mono text-[11px] uppercase tracking-[0.12em]"
+                onClick={() => setQuery("")}
+              >
                 Clear search
               </Button>
             )}

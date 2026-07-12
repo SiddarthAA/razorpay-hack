@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Check, X, Loader2, Sparkles, Handshake, IndianRupee } from "lucide-react";
+import { Check, X, Loader2, Sparkles, Handshake, IndianRupee, Plus } from "lucide-react";
 import type { Match, Transaction } from "@/lib/types";
 import { formatINR } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { ProfileCard } from "@/components/profile-card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -14,17 +13,11 @@ import { ProfileCardListSkeleton } from "@/components/connections/skeletons";
 
 type Pending = "approve" | "decline" | "pay" | null;
 
-function ScoreBadge({ score }: { score: number }) {
-  const strong = score >= 85;
+function ActionChip({ icon: Icon, children }: { icon: typeof Handshake; children: React.ReactNode }) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold",
-        strong ? "border-success/25 bg-success/10 text-success" : "border-primary/25 bg-primary/10 text-primary",
-      )}
-    >
-      <Sparkles className="size-3" />
-      {score}% match
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+      <Icon className="size-3" />
+      {children}
     </span>
   );
 }
@@ -88,31 +81,38 @@ function MatchCard({ match, onResolve }: { match: Match; onResolve: (id: string)
 
   const busy = pending !== null;
 
+  const strong = match.score >= 85;
+
   return (
-    <ProfileCard profile={otherProfile}>
+    <ProfileCard profile={otherProfile} className="relative">
+      {/* "+" corner motif */}
+      <Plus aria-hidden className="pointer-events-none absolute right-3 top-3 size-4 text-muted-foreground/40" />
+
       <div className="flex flex-col gap-3">
         <Separator />
-        <div className="flex flex-wrap items-center gap-2">
-          <ScoreBadge score={match.score} />
-          {action.type === "intro" && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2 py-0.5 text-xs text-muted-foreground">
-              <Handshake className="size-3" />
-              {action.label}
-            </span>
-          )}
-          {action.type === "service" && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2 py-0.5 text-xs text-muted-foreground">
-              <Sparkles className="size-3" />
-              {action.label}
-            </span>
-          )}
+
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex items-end gap-2">
+            <span className="font-pixel text-4xl leading-[0.8] text-primary">{match.score}</span>
+            <div className="pb-0.5">
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">% Match</div>
+              {strong && (
+                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary">✦ Strong signal</div>
+              )}
+            </div>
+          </div>
+          {action.type === "intro" && <ActionChip icon={Handshake}>{action.label}</ActionChip>}
+          {action.type === "service" && <ActionChip icon={Sparkles}>{action.label}</ActionChip>}
         </div>
 
-        <p className="text-sm leading-relaxed text-muted-foreground">{match.rationale}</p>
+        <div className="space-y-1">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">// Rationale</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">{match.rationale}</p>
+        </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-0.5">
           {action.type === "transaction" && action.amountPaise != null && (
-            <Button size="sm" onClick={pay} disabled={busy}>
+            <Button size="sm" className="rounded-full" onClick={pay} disabled={busy}>
               {pending === "pay" ? (
                 <Loader2 className="size-3.5 animate-spin" />
               ) : (
@@ -122,11 +122,11 @@ function MatchCard({ match, onResolve }: { match: Match; onResolve: (id: string)
             </Button>
           )}
           <div className="ml-auto flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => resolve("decline")} disabled={busy}>
+            <Button variant="outline" size="sm" className="rounded-full" onClick={() => resolve("decline")} disabled={busy}>
               {pending === "decline" ? <Loader2 className="size-3.5 animate-spin" /> : <X className="size-3.5" />}
               Decline
             </Button>
-            <Button size="sm" onClick={() => resolve("approve")} disabled={busy}>
+            <Button size="sm" className="rounded-full" onClick={() => resolve("approve")} disabled={busy}>
               {pending === "approve" ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
               Approve
             </Button>

@@ -59,9 +59,12 @@ export function DealForm({
 
   return (
     <div className="rounded-lg border bg-muted/30 p-3">
+      <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+        ✦ New deal // Razorpay
+      </p>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="w-full sm:w-36">
-          <Label htmlFor={`amount-${toProfileId}`} className="mb-1.5 text-xs text-muted-foreground">
+          <Label htmlFor={`amount-${toProfileId}`} className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
             Amount (₹)
           </Label>
           <div className="relative">
@@ -79,7 +82,7 @@ export function DealForm({
           </div>
         </div>
         <div className="w-full flex-1">
-          <Label htmlFor={`desc-${toProfileId}`} className="mb-1.5 text-xs text-muted-foreground">
+          <Label htmlFor={`desc-${toProfileId}`} className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
             Description
           </Label>
           <Input
@@ -92,10 +95,10 @@ export function DealForm({
         </div>
       </div>
       <div className="mt-3 flex items-center justify-end gap-2">
-        <Button variant="ghost" size="sm" onClick={onClose} disabled={submitting}>
+        <Button variant="ghost" size="sm" className="rounded-full" onClick={onClose} disabled={submitting}>
           Cancel
         </Button>
-        <Button size="sm" onClick={submit} disabled={!valid || submitting}>
+        <Button size="sm" className="rounded-full" onClick={submit} disabled={!valid || submitting}>
           {submitting ? <Loader2 className="size-3.5 animate-spin" /> : <ExternalLink className="size-3.5" />}
           {amountPaise >= 100 ? `Send ${formatINR(amountPaise)}` : "Send deal"}
         </Button>

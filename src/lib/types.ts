@@ -1,4 +1,4 @@
-// Core domain types for Razor — an AI-agent matchmaker for tech events.
+// Core domain types for xcty — an AI-agent matchmaker for tech events.
 
 export type Persona =
   | "founder"

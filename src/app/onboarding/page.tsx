@@ -2,8 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles } from "lucide-react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
+import { Mesh } from "@/components/brand/mesh";
+import { PixelHeading } from "@/components/brand/pixel-heading";
+import { SectionLabel } from "@/components/brand/section-label";
+import { StatusPill } from "@/components/brand/status-pill";
 import { StepProgress } from "@/components/onboarding/step-progress";
 import { ConnectAccounts } from "@/components/onboarding/connect-accounts";
 import { AgentChat } from "@/components/onboarding/agent-chat";
@@ -16,14 +20,17 @@ import {
 
 const STEP_META = [
   {
+    label: "Connect.accounts",
     title: "Connect your accounts",
     subtitle: "Let your agent import your details so it can represent you accurately. Totally optional.",
   },
   {
+    label: "Agent.interview",
     title: "Chat with your agent",
     subtitle: "Answer a few quick questions — your agent is getting to know you.",
   },
   {
+    label: "Profile.review",
     title: "Review your profile",
     subtitle: "Here's how you'll show up in the room. Ready when you are.",
   },
@@ -81,40 +88,58 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl animate-fade-up">
-      <div className="mb-6 flex flex-col items-center text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-          <Sparkles className="size-3.5" /> Razor onboarding
-        </span>
-        <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{meta.title}</h1>
-        <p className="mt-1.5 max-w-md text-sm text-muted-foreground">{meta.subtitle}</p>
+    <div className="relative mx-auto max-w-2xl animate-fade-up">
+      <Mesh className="opacity-60" />
+
+      <div className="relative rounded-2xl border border-border bg-card/60 p-5 backdrop-blur-sm sm:p-6">
+        {/* console chrome */}
+        <div className="mb-6 flex items-center justify-between">
+          <StatusPill label="SYS.ONLINE // AGENT.INIT" />
+          <Plus className="size-4 text-primary/60" aria-hidden />
+        </div>
+
+        {/* step header */}
+        <header className="text-center">
+          <SectionLabel index={String(step).padStart(2, "0")}>{meta.label}</SectionLabel>
+          <PixelHeading className="mt-3 text-2xl text-foreground sm:text-3xl">{meta.title}</PixelHeading>
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+            <span className="mr-1 text-primary" aria-hidden>
+              ✦
+            </span>
+            {meta.subtitle}
+          </p>
+        </header>
+
+        <div className="mt-6">
+          <StepProgress current={step} total={3} />
+        </div>
+
+        <div className="mt-6">
+          {step === 1 && (
+            <ConnectAccounts
+              data={data}
+              onConnect={(key, handle) => update({ [key]: handle } as Partial<WizardData>)}
+              onNext={() => setStep(2)}
+            />
+          )}
+          {step === 2 && (
+            <AgentChat
+              data={data}
+              onAnswer={(field, value) => update({ [field]: value } as Partial<WizardData>)}
+              onNext={() => setStep(3)}
+              onBack={() => setStep(1)}
+            />
+          )}
+          {step === 3 && (
+            <ReviewProfile
+              data={data}
+              submitting={submitting}
+              onBack={() => setStep(2)}
+              onFinish={finish}
+            />
+          )}
+        </div>
       </div>
-
-      <StepProgress current={step} total={3} />
-
-      {step === 1 && (
-        <ConnectAccounts
-          data={data}
-          onConnect={(key, handle) => update({ [key]: handle } as Partial<WizardData>)}
-          onNext={() => setStep(2)}
-        />
-      )}
-      {step === 2 && (
-        <AgentChat
-          data={data}
-          onAnswer={(field, value) => update({ [field]: value } as Partial<WizardData>)}
-          onNext={() => setStep(3)}
-          onBack={() => setStep(1)}
-        />
-      )}
-      {step === 3 && (
-        <ReviewProfile
-          data={data}
-          submitting={submitting}
-          onBack={() => setStep(2)}
-          onFinish={finish}
-        />
-      )}
     </div>
   );
 }

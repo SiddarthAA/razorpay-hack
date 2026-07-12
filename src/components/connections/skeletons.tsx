@@ -22,8 +22,8 @@ export function ProfileCardSkeleton() {
         <Skeleton className="h-3 w-full" />
         <Skeleton className="h-3 w-3/4" />
         <div className="flex justify-end gap-2 pt-1">
-          <Skeleton className="h-7 w-20 rounded-lg" />
-          <Skeleton className="h-7 w-20 rounded-lg" />
+          <Skeleton className="h-7 w-20 rounded-full" />
+          <Skeleton className="h-7 w-20 rounded-full" />
         </div>
       </CardContent>
     </Card>
@@ -48,12 +48,24 @@ export function TransactionsTableSkeleton() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Counterparty</TableHead>
-              <TableHead>Direction</TableHead>
-              <TableHead>Description</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Amount</TableHead>
-              <TableHead>When</TableHead>
+              <TableHead className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                Counterparty
+              </TableHead>
+              <TableHead className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                Direction
+              </TableHead>
+              <TableHead className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                Description
+              </TableHead>
+              <TableHead className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                Status
+              </TableHead>
+              <TableHead className="text-right font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                Amount
+              </TableHead>
+              <TableHead className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                When
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

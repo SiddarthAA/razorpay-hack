@@ -14,18 +14,20 @@ export function StatCard({
   icon?: ComponentType<{ className?: string }>;
 }) {
   return (
-    <Card>
+    <Card className="relative">
       <CardContent className="p-4 sm:p-5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-muted-foreground sm:text-sm">{label}</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:text-[11px]">
+            {label}
+          </span>
           {Icon && <Icon className="size-4 text-muted-foreground" />}
         </div>
         {value === null ? (
-          <Skeleton className="mt-2 h-7 w-20" />
+          <Skeleton className="mt-3 h-8 w-24" />
         ) : (
-          <div className="mt-1.5 text-xl font-bold tracking-tight sm:text-2xl">{value}</div>
+          <div className="mt-2 font-pixel text-2xl text-primary sm:text-3xl">{value}</div>
         )}
-        {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
+        {hint && <div className="mt-1 font-mono text-[11px] text-muted-foreground">{hint}</div>}
       </CardContent>
     </Card>
   );

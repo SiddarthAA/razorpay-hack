@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 type Tone = "offer" | "want" | "neutral";
 
 const toneClass: Record<Tone, string> = {
-  offer: "border-success/25 bg-success/10 text-success",
-  want: "border-primary/25 bg-primary/10 text-primary",
+  offer: "border-primary/30 bg-primary/10 text-primary",
+  want: "border-border bg-secondary/60 text-foreground/80",
   neutral: "border-border bg-muted/40 text-muted-foreground",
 };
 
@@ -26,13 +26,23 @@ export function TagList({
   const extra = max ? items.length - shown.length : 0;
   return (
     <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
-      {label && <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>}
+      {label && (
+        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          {label}
+        </span>
+      )}
       {shown.map((t) => (
-        <span key={t} className={cn("rounded-full border px-2 py-0.5 text-xs", toneClass[tone])}>
+        <span
+          key={t}
+          className={cn(
+            "rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider",
+            toneClass[tone],
+          )}
+        >
           {t}
         </span>
       ))}
-      {extra > 0 && <span className="text-xs text-muted-foreground">+{extra}</span>}
+      {extra > 0 && <span className="font-mono text-[10px] text-muted-foreground">+{extra}</span>}
     </div>
   );
 }

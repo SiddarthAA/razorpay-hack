@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Handshake, Sparkles, X } from "lucide-react";
+import { Handshake, Sparkles, X, Plus } from "lucide-react";
 import type { Connection } from "@/lib/types";
 import { timeAgo } from "@/lib/format";
 import { ProfileCard } from "@/components/profile-card";
@@ -16,7 +16,10 @@ function ConnectionCard({ connection }: { connection: Connection }) {
   const { otherProfile } = connection;
 
   return (
-    <ProfileCard profile={otherProfile}>
+    <ProfileCard profile={otherProfile} className="relative">
+      {/* "+" corner motif */}
+      <Plus aria-hidden className="pointer-events-none absolute right-3 top-3 size-4 text-muted-foreground/40" />
+
       <div className="flex flex-col gap-3">
         <Separator />
         {connection.note && (
@@ -33,8 +36,10 @@ function ConnectionCard({ connection }: { connection: Connection }) {
           />
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs text-muted-foreground">Connected {timeAgo(connection.connectedAt)}</span>
-            <Button variant="outline" size="sm" onClick={() => setDealOpen(true)}>
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              Connected // {timeAgo(connection.connectedAt)}
+            </span>
+            <Button variant="outline" size="sm" className="rounded-full" onClick={() => setDealOpen(true)}>
               <Sparkles className="size-3.5" />
               Start a deal
             </Button>

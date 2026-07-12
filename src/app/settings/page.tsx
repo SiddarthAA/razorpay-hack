@@ -1,20 +1,13 @@
 "use client";
 
 import { useEffect, useState, type ComponentType } from "react";
-import {
-  Check,
-  ExternalLink,
-  IndianRupee,
-  Link2,
-  Loader2,
-  Shield,
-  UserRound,
-  Wallet,
-} from "lucide-react";
+import { Check, ExternalLink, IndianRupee, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import type { Profile, Settings } from "@/lib/types";
 import { PageHeader } from "@/components/page-header";
+import { SectionLabel } from "@/components/brand/section-label";
+import { StatusPill } from "@/components/brand/status-pill";
 import { ProfileAvatar } from "@/components/profile-card";
 import { GithubIcon, LinkedinIcon, XIcon } from "@/components/social-icons";
 import { Button } from "@/components/ui/button";
@@ -23,7 +16,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -250,7 +242,12 @@ export default function SettingsPage() {
   if (loading || !form || !profile) {
     return (
       <div className="animate-fade-up mx-auto max-w-3xl">
-        <PageHeader title="Settings" subtitle="Profile, payments, and privacy" />
+        <PageHeader
+          index="00"
+          label="Control panel"
+          title="Settings"
+          subtitle="Profile, payments, and privacy"
+        />
         <SettingsSkeleton />
       </div>
     );
@@ -264,30 +261,42 @@ export default function SettingsPage() {
 
   return (
     <div className="animate-fade-up mx-auto max-w-3xl space-y-6">
-      <PageHeader title="Settings" subtitle="Profile, payments, and privacy" />
+      <PageHeader
+        index="00"
+        label="Control panel"
+        title="Settings"
+        subtitle="Profile, payments, and privacy"
+        action={<StatusPill label="SYS.ONLINE // CONFIG" />}
+      />
 
       {/* PROFILE */}
-      <Card>
+      <Card className="relative">
+        <Plus
+          aria-hidden
+          className="pointer-events-none absolute right-3 top-3 size-4 text-primary/40"
+        />
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <UserRound className="size-4 text-muted-foreground" />
-            Profile
-          </CardTitle>
+          <SectionLabel index="01">Profile</SectionLabel>
           <CardDescription>
             How your agent introduces you to the room.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           {/* Live preview */}
-          <div className="flex items-center gap-3 rounded-xl border bg-secondary/40 p-3">
-            <ProfileAvatar profile={previewProfile} />
-            <div className="min-w-0">
-              <p className="truncate font-semibold">
-                {form.fullName || "Your name"}
-              </p>
-              <p className="truncate text-sm text-muted-foreground">
-                {form.headline || "Add a one-line headline"}
-              </p>
+          <div className="rounded-xl border bg-secondary/40 p-3">
+            <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              <span className="text-primary">✦</span> Live preview
+            </p>
+            <div className="flex items-center gap-3">
+              <ProfileAvatar profile={previewProfile} />
+              <div className="min-w-0">
+                <p className="truncate font-semibold">
+                  {form.fullName || "Your name"}
+                </p>
+                <p className="truncate text-sm text-muted-foreground">
+                  {form.headline || "Add a one-line headline"}
+                </p>
+              </div>
             </div>
           </div>
 
@@ -379,7 +388,11 @@ export default function SettingsPage() {
           </div>
 
           <div className="flex justify-end">
-            <Button onClick={saveProfile} disabled={savingProfile}>
+            <Button
+              onClick={saveProfile}
+              disabled={savingProfile}
+              className="rounded-full px-5"
+            >
               {savingProfile ? (
                 <Loader2 className="animate-spin" />
               ) : (
@@ -392,12 +405,13 @@ export default function SettingsPage() {
       </Card>
 
       {/* PAYMENTS */}
-      <Card>
+      <Card className="relative">
+        <Plus
+          aria-hidden
+          className="pointer-events-none absolute right-3 top-3 size-4 text-primary/40"
+        />
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Wallet className="size-4 text-muted-foreground" />
-            Payments
-          </CardTitle>
+          <SectionLabel index="02">Payments</SectionLabel>
           <CardDescription>
             Let your agent close Razorpay deals within your limits.
           </CardDescription>
@@ -440,7 +454,11 @@ export default function SettingsPage() {
             </Field>
           </div>
           <div className="flex justify-end">
-            <Button onClick={savePayments} disabled={savingPayments}>
+            <Button
+              onClick={savePayments}
+              disabled={savingPayments}
+              className="rounded-full px-5"
+            >
               {savingPayments ? (
                 <Loader2 className="animate-spin" />
               ) : (
@@ -453,12 +471,13 @@ export default function SettingsPage() {
       </Card>
 
       {/* PRIVACY */}
-      <Card>
+      <Card className="relative">
+        <Plus
+          aria-hidden
+          className="pointer-events-none absolute right-3 top-3 size-4 text-primary/40"
+        />
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Shield className="size-4 text-muted-foreground" />
-            Privacy
-          </CardTitle>
+          <SectionLabel index="03">Privacy</SectionLabel>
           <CardDescription>Control who your agent can meet.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -478,12 +497,13 @@ export default function SettingsPage() {
       </Card>
 
       {/* CONNECTED ACCOUNTS */}
-      <Card>
+      <Card className="relative">
+        <Plus
+          aria-hidden
+          className="pointer-events-none absolute right-3 top-3 size-4 text-primary/40"
+        />
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Link2 className="size-4 text-muted-foreground" />
-            Connected accounts
-          </CardTitle>
+          <SectionLabel index="04">Connected</SectionLabel>
           <CardDescription>
             Link your socials so matches can verify who you are.
           </CardDescription>
@@ -495,18 +515,21 @@ export default function SettingsPage() {
               <div key={key}>
                 {i > 0 && <Separator className="mb-2" />}
                 <div className="flex items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary/40 text-foreground">
                     <Icon className="size-4" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">{label}</p>
+                    <p className="font-mono text-xs uppercase tracking-[0.14em] text-foreground">
+                      {label}
+                    </p>
                     {url ? (
-                      <p className="flex items-center gap-1 text-xs text-success">
-                        <Check className="size-3" />
+                      <p className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-success">
+                        <span className="size-1.5 rounded-full bg-success" />
                         Connected · {handleFromUrl(url)}
                       </p>
                     ) : (
-                      <p className="text-xs text-muted-foreground">
+                      <p className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                        <span className="size-1.5 rounded-full bg-muted-foreground/50" />
                         Not connected
                       </p>
                     )}
@@ -517,7 +540,7 @@ export default function SettingsPage() {
                       target="_blank"
                       rel="noreferrer"
                       aria-label={`Open your ${label} profile`}
-                      className="text-muted-foreground transition-colors hover:text-foreground"
+                      className="text-muted-foreground transition-colors hover:text-primary"
                     >
                       <ExternalLink className="size-4" />
                     </a>
@@ -525,6 +548,7 @@ export default function SettingsPage() {
                     <Button
                       variant="outline"
                       size="sm"
+                      className="rounded-full"
                       onClick={() =>
                         toast("Coming soon — OAuth lands next")
                       }
@@ -561,9 +585,12 @@ function RupeeInput({
         inputMode="numeric"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="pl-7"
+        className="pl-7 pr-12 font-mono"
         placeholder="0"
       />
+      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+        INR
+      </span>
     </div>
   );
 }

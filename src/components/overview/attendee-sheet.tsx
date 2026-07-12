@@ -1,7 +1,8 @@
 "use client";
 
-import { Check, Target, UserPlus } from "lucide-react";
+import { Check, Plus, Target, UserPlus } from "lucide-react";
 import type { Profile } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -14,6 +15,7 @@ import {
 } from "@/components/ui/sheet";
 import { TagList } from "@/components/tag-list";
 import { ProfileAvatar } from "@/components/profile-card";
+import { SectionLabel } from "@/components/brand/section-label";
 import { GithubIcon, LinkedinIcon, XIcon } from "@/components/social-icons";
 
 function SheetSocials({ profile }: { profile: Profile }) {
@@ -60,27 +62,44 @@ export function AttendeeSheet({
         {profile && (
           <>
             <SheetHeader className="gap-3 border-b p-5">
+              <div className="flex items-center justify-between gap-2">
+                <SectionLabel>ATTENDEE // PROFILE</SectionLabel>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                  <span
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      profile.online ? "animate-pulse-dot bg-success" : "bg-muted-foreground/40",
+                    )}
+                  />
+                  {profile.online ? "Online" : "Offline"}
+                </span>
+              </div>
               <div className="flex items-start gap-3">
                 <ProfileAvatar profile={profile} className="size-12" />
                 <div className="min-w-0 flex-1">
-                  <SheetTitle className="text-lg leading-tight font-semibold">
+                  <SheetTitle className="font-pixel text-base uppercase leading-tight text-foreground sm:text-lg">
                     {profile.fullName}
                   </SheetTitle>
-                  <SheetDescription className="mt-0.5">{profile.headline}</SheetDescription>
+                  <SheetDescription className="mt-1">{profile.headline}</SheetDescription>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="secondary" className="capitalize">
+                <Badge
+                  variant="secondary"
+                  className="font-mono text-[10px] uppercase tracking-[0.14em]"
+                >
                   {profile.persona}
                 </Badge>
                 {profile.company && (
-                  <span className="text-xs text-muted-foreground">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
                     {profile.role ? `${profile.role} · ` : ""}
                     {profile.company}
                   </span>
                 )}
                 {profile.location && (
-                  <span className="text-xs text-muted-foreground">{profile.location}</span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                    {profile.location}
+                  </span>
                 )}
               </div>
               <SheetSocials profile={profile} />
@@ -88,12 +107,21 @@ export function AttendeeSheet({
 
             <div className="flex-1 space-y-5 overflow-y-auto p-5">
               {profile.bio && (
-                <p className="text-sm leading-relaxed text-foreground/90">{profile.bio}</p>
+                <div className="space-y-1.5">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                    Bio
+                  </p>
+                  <p className="text-sm leading-relaxed text-foreground/90">{profile.bio}</p>
+                </div>
               )}
 
               {profile.intent && (
-                <div className="rounded-xl border border-primary/25 bg-primary/5 p-3.5">
-                  <div className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-primary uppercase">
+                <div className="relative rounded-xl border border-primary/25 bg-primary/5 p-3.5">
+                  <Plus
+                    aria-hidden
+                    className="pointer-events-none absolute right-3 top-3 size-3.5 text-primary/50"
+                  />
+                  <div className="flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-primary">
                     <Target className="size-3.5" />
                     Why they&apos;re here
                   </div>
@@ -114,7 +142,7 @@ export function AttendeeSheet({
               <Button
                 size="lg"
                 variant={requested ? "outline" : "default"}
-                className="w-full"
+                className="w-full rounded-full font-mono text-xs uppercase tracking-[0.14em]"
                 disabled={requested}
                 onClick={() => onConnect(profile)}
               >
@@ -130,7 +158,7 @@ export function AttendeeSheet({
                   </>
                 )}
               </Button>
-              <p className="mt-2 text-center text-xs text-muted-foreground">
+              <p className="mt-2 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                 Your agent reaches out on your behalf.
               </p>
             </div>

@@ -1,4 +1,4 @@
-// Hermes adapter — the single point where Razor talks to the external
+// Hermes adapter — the single point where xcty talks to the external
 // ingest/match agent brain. In the base this is a STUB: matching logic is
 // deferred, so it returns the seeded matches. When HERMES_BASE_URL is set it
 // calls the real service.

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Send, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { WizardData } from "./types";
@@ -12,7 +12,7 @@ type Field = "fullName" | "headline" | "intent" | "wants" | "offers";
 const QUESTIONS: { field: Field; prompt: string; placeholder: string; hint?: string }[] = [
   {
     field: "fullName",
-    prompt: "Hi! I'm your Razor agent — I'll represent you in the room. First things first, what's your full name?",
+    prompt: "Hi! I'm your xcty agent — I'll represent you in the room. First things first, what's your full name?",
     placeholder: "e.g. Aarav Sharma",
   },
   {
@@ -43,8 +43,8 @@ const DONE_MESSAGE = "Perfect — I've got everything I need. Let's take a look 
 
 function AgentAvatar() {
   return (
-    <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary">
-      <Sparkles className="size-4" />
+    <span className="grid size-7 shrink-0 place-items-center rounded-md border border-primary/30 bg-primary/10 font-mono text-sm text-primary">
+      ✦
     </span>
   );
 }
@@ -53,7 +53,7 @@ function AssistantBubble({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-end gap-2">
       <AgentAvatar />
-      <div className="max-w-[80%] rounded-2xl rounded-bl-sm bg-secondary px-3.5 py-2 text-sm text-secondary-foreground">
+      <div className="max-w-[80%] rounded-xl rounded-bl-sm border border-border bg-secondary px-3.5 py-2 text-sm text-secondary-foreground">
         {children}
       </div>
     </div>
@@ -63,7 +63,7 @@ function AssistantBubble({ children }: { children: React.ReactNode }) {
 function UserBubble({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex justify-end">
-      <div className="max-w-[80%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2 text-sm break-words text-primary-foreground">
+      <div className="max-w-[80%] rounded-xl rounded-br-sm bg-primary px-3.5 py-2 text-sm break-words text-primary-foreground">
         {children}
       </div>
     </div>
@@ -74,7 +74,7 @@ function TypingBubble() {
   return (
     <div className="flex items-end gap-2">
       <AgentAvatar />
-      <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm bg-secondary px-3.5 py-3">
+      <div className="flex items-center gap-1 rounded-xl rounded-bl-sm border border-border bg-secondary px-3.5 py-3">
         {[0, 1, 2].map((i) => (
           <span
             key={i}
@@ -149,7 +149,13 @@ export function AgentChat({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl border bg-card p-4">
+      <div className="rounded-xl border border-border bg-background/40 p-4">
+        <div className="mb-3 flex items-center justify-between border-b border-border pb-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          <span className="text-primary">✦ Agent.interview</span>
+          <span>
+            {String(index).padStart(2, "0")} / {String(QUESTIONS.length).padStart(2, "0")}
+          </span>
+        </div>
         <div className="flex max-h-[46vh] min-h-[280px] flex-col gap-4 overflow-y-auto pr-1">
           {bubbles}
           <div ref={bottomRef} />
@@ -159,6 +165,9 @@ export function AgentChat({
       {typing ? null : active ? (
         <form onSubmit={submit} className="space-y-2">
           <div className="flex items-center gap-2">
+            <span className="font-mono text-sm text-primary/70" aria-hidden>
+              &gt;
+            </span>
             <Input
               key={index}
               autoFocus
@@ -167,19 +176,19 @@ export function AgentChat({
               onChange={(e) => setDraft(e.target.value)}
               placeholder={active.placeholder}
               aria-label={active.prompt}
-              className="h-10 rounded-xl"
+              className="h-11 rounded-full"
             />
             <Button
               type="submit"
               size="icon"
-              className="size-10 shrink-0 rounded-xl"
+              className="size-11 shrink-0 rounded-full"
               disabled={!draft.trim()}
               aria-label="Send answer"
             >
               <Send />
             </Button>
           </div>
-          <div className="flex items-center justify-between px-1 text-xs text-muted-foreground">
+          <div className="flex items-center justify-between px-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
             <button
               type="button"
               onClick={onBack}
@@ -192,10 +201,14 @@ export function AgentChat({
         </form>
       ) : (
         <div className="flex items-center justify-between gap-3">
-          <Button variant="ghost" className="text-muted-foreground" onClick={onBack}>
+          <Button
+            variant="ghost"
+            className="rounded-full font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground"
+            onClick={onBack}
+          >
             <ArrowLeft /> Back
           </Button>
-          <Button onClick={onNext}>
+          <Button className="rounded-full" onClick={onNext}>
             Review profile
             <ArrowRight />
           </Button>

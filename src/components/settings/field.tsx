@@ -18,7 +18,12 @@ export function Field({
 }) {
   return (
     <div className={cn("space-y-1.5", className)}>
-      <Label htmlFor={htmlFor}>{label}</Label>
+      <Label
+        htmlFor={htmlFor}
+        className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
+      >
+        {label}
+      </Label>
       {children}
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
@@ -57,7 +62,10 @@ export function SettingRow({
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="min-w-0 space-y-0.5">
-        <Label htmlFor={htmlFor} className="font-medium">
+        <Label
+          htmlFor={htmlFor}
+          className="font-mono text-xs uppercase tracking-[0.14em] text-foreground"
+        >
           {title}
         </Label>
         {description && (

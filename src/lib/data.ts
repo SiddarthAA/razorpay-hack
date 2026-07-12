@@ -31,7 +31,7 @@ const ME: Profile = {
   fullName: "Sid Anand",
   headline: "Building an AI matchmaker for events",
   bio: "Full-stack dev, ex-fintech. Love agents, payments infra, and shipping fast.",
-  company: "Razor",
+  company: "xcty",
   role: "Founder / Engineer",
   location: "Bengaluru",
   persona: "founder",

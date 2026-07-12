@@ -38,7 +38,7 @@ function Pill({ className, children }: { className?: string; children: React.Rea
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em]",
         className,
       )}
     >
@@ -75,20 +75,20 @@ function TransactionRow({ txn }: { txn: Transaction }) {
         <Pill className={statusTone[txn.status]}>{statusLabel[txn.status]}</Pill>
       </TableCell>
       <TableCell
-        className={cn("text-right font-semibold tabular-nums", incoming ? "text-success" : "text-foreground")}
+        className={cn("text-right font-mono font-semibold tabular-nums", incoming ? "text-success" : "text-foreground")}
       >
         {incoming ? "+" : "−"}
         {formatINR(txn.amountPaise)}
       </TableCell>
       <TableCell className="text-muted-foreground">
         <div className="flex items-center gap-2">
-          <span>{timeAgo(txn.createdAt)}</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.14em]">{timeAgo(txn.createdAt)}</span>
           {txn.status === "pending" && txn.paymentUrl && (
             <Link
               href={txn.paymentUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(buttonVariants({ variant: "outline", size: "xs" }))}
+              className={cn(buttonVariants({ variant: "outline", size: "xs" }), "rounded-full")}
             >
               <ExternalLink className="size-3" />
               Pay
@@ -147,12 +147,24 @@ export function TransactionsTab() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Counterparty</TableHead>
-                <TableHead>Direction</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-                <TableHead>When</TableHead>
+                <TableHead className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  Counterparty
+                </TableHead>
+                <TableHead className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  Direction
+                </TableHead>
+                <TableHead className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  Description
+                </TableHead>
+                <TableHead className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  Status
+                </TableHead>
+                <TableHead className="text-right font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  Amount
+                </TableHead>
+                <TableHead className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  When
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

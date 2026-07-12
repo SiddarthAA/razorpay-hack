@@ -2,6 +2,7 @@ import { Handshake, IndianRupee, Receipt, Users, Wifi } from "lucide-react";
 import type { EventStats } from "@/lib/types";
 import { formatINR, formatNumber } from "@/lib/format";
 import { StatCard } from "@/components/stat-card";
+import { StatusPill } from "@/components/brand/status-pill";
 
 /**
  * Live event metrics. Pass `stats={null}` to render skeleton values
@@ -37,10 +38,18 @@ export function StatRow({ stats }: { stats: EventStats | null }) {
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-      {cards.map((c) => (
-        <StatCard key={c.label} label={c.label} value={c.value} hint={c.hint} icon={c.icon} />
-      ))}
-    </div>
+    <section className="space-y-3">
+      <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
+        <StatusPill label="LIVE READOUT // METRICS" />
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          {cards.length} SIGNALS
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {cards.map((c) => (
+          <StatCard key={c.label} label={c.label} value={c.value} hint={c.hint} icon={c.icon} />
+        ))}
+      </div>
+    </section>
   );
 }
