@@ -1,0 +1,8 @@
+name: mandi-trade
+version: 0.1.0
+description: "MANDI trade tools — propose_trade and settle_payment. Structured value-moving actions that FailproofAI gates on Hermes' pre_tool_call hook."
+author: "Exosphere (MANDI buildathon)"
+kind: standalone
+provides_tools:
+  - propose_trade
+  - settle_payment

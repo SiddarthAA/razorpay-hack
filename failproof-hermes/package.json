@@ -1,0 +1,13 @@
+{
+  "name": "mandi-failproof-hermes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MANDI × FailproofAI guardrail policy + Hermes binding (our half of the buildathon build).",
+  "type": "module",
+  "scripts": {
+    "test": "bash test/replay.sh && python3 test/test_trade_plugin.py"
+  },
+  "devDependencies": {
+    "failproofai": "0.0.13-beta.2"
+  }
+}
