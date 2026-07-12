@@ -16,11 +16,30 @@
 # that's yours to enable (see docs/INTEGRATION.md).
 set -euo pipefail
 
+# Beta is the ONLY version with Hermes support. npm's `latest` tag is 0.0.12,
+# which has NO `--cli hermes` — installing that silently breaks the binding.
+# Override FP_SPEC to install from a local tarball instead of npm (unreleased):
+#   FP_SPEC=/path/to/failproofai-0.0.13-beta.2.tgz bash setup/bind.sh
 FP_VERSION="0.0.13-beta.2"
+FP_SPEC="${FP_SPEC:-failproofai@${FP_VERSION}}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-echo "▶ 1/7  Installing failproofai@${FP_VERSION} globally…"
-npm install -g "failproofai@${FP_VERSION}"
+echo "▶ 1/7  Installing failproofai (beta — the only build with Hermes support): ${FP_SPEC}"
+npm install -g --ignore-scripts "${FP_SPEC}"
+
+# Guard 1: we actually got the beta, not npm's 0.0.12 'latest'.
+inst_ver="$(failproofai --version 2>/dev/null | head -1 | tr -d '[:space:]')"
+if [ "$inst_ver" != "$FP_VERSION" ]; then
+  echo "✗ Expected failproofai ${FP_VERSION} but got '${inst_ver:-none}'."
+  echo "  npm 'latest' is 0.0.12 (no Hermes). Install the beta explicitly or use FP_SPEC=<tarball>."
+  exit 1
+fi
+# Guard 2: this build really supports --cli hermes.
+if ! FAILPROOFAI_NO_FIRST_RUN=1 FAILPROOFAI_TELEMETRY_DISABLED=1 failproofai policies --help 2>&1 | grep -q "hermes"; then
+  echo "✗ Installed failproofai has no Hermes (--cli hermes) support. Aborting."
+  exit 1
+fi
+echo "  ✓ failproofai ${inst_ver} with Hermes support"
 
 echo "▶ 2/7  Installing the Hermes hook (writes ~/.hermes/config.yaml)…"
 FAILPROOFAI_TELEMETRY_DISABLED=1 failproofai policies --install --cli hermes
