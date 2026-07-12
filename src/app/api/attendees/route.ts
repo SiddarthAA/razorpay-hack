@@ -1,18 +1,14 @@
 import { NextResponse } from "next/server";
-import { getAttendees } from "@/lib/data";
+import { getSessionContext } from "@/lib/session";
+import { getAttendees } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
-  const q = (searchParams.get("q") ?? "").toLowerCase().trim();
-  let attendees = getAttendees();
-  if (q) {
-    attendees = attendees.filter((a) =>
-      [a.fullName, a.headline, a.company, ...a.offers, ...a.wants, ...a.interests]
-        .filter(Boolean)
-        .some((f) => f!.toLowerCase().includes(q)),
-    );
-  }
+  const ctx = await getSessionContext();
+  if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!ctx.eventId) return NextResponse.json({ attendees: [] });
+  const q = new URL(req.url).searchParams.get("q") ?? undefined;
+  const attendees = await getAttendees(ctx.eventId, ctx.userId, q || undefined);
   return NextResponse.json({ attendees });
 }

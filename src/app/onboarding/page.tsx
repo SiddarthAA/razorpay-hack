@@ -73,7 +73,6 @@ export default function OnboardingPage() {
           offers: profile.offers,
           wants: profile.wants,
           interests: profile.interests,
-          githubUrl: profile.githubUrl,
           linkedinUrl: profile.linkedinUrl,
           twitterUrl: profile.twitterUrl,
         }),

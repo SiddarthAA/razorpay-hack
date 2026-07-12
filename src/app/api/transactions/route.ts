@@ -1,38 +1,29 @@
 import { NextResponse } from "next/server";
-import { addTransaction, getProfile, getTransactions } from "@/lib/data";
+import { getSessionContext } from "@/lib/session";
+import { createDeal, getProfileById, getTransactions } from "@/lib/db";
 import { createPaymentLink } from "@/lib/razorpay";
-import type { Transaction } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json({ transactions: getTransactions() });
+  const ctx = await getSessionContext();
+  if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  return NextResponse.json({ transactions: await getTransactions(ctx.userId) });
 }
 
-// Create a deal with another attendee: generates a Razorpay payment link and
-// records a pending transaction.
+// Create a deal with another attendee: Razorpay payment link + a pending txn.
 export async function POST(req: Request) {
+  const ctx = await getSessionContext();
+  if (!ctx) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!ctx.eventId) return NextResponse.json({ error: "Join an event first" }, { status: 400 });
+
   const { toProfileId, amountPaise, description } = await req.json().catch(() => ({}));
-  const counterparty = toProfileId ? getProfile(toProfileId) : undefined;
+  const counterparty = toProfileId ? await getProfileById(toProfileId) : null;
   if (!counterparty) return NextResponse.json({ error: "Unknown counterparty" }, { status: 400 });
-  if (!amountPaise || amountPaise < 100) {
-    return NextResponse.json({ error: "Invalid amount (min ₹1)" }, { status: 400 });
-  }
+  if (!amountPaise || amountPaise < 100) return NextResponse.json({ error: "Invalid amount (min ₹1)" }, { status: 400 });
 
-  const link = await createPaymentLink(amountPaise, description || `Deal with ${counterparty.fullName}`, {
-    name: counterparty.fullName,
-  });
-
-  const txn: Transaction = {
-    id: `txn_${Date.now().toString(36).toUpperCase()}`,
-    direction: "outgoing",
-    counterparty,
-    amountPaise,
-    description: description || `Deal with ${counterparty.fullName}`,
-    status: "pending",
-    paymentUrl: link.url,
-    createdAt: new Date().toISOString(),
-  };
-  addTransaction(txn);
-  return NextResponse.json({ transaction: txn });
+  const desc = description || `Deal with ${counterparty.fullName}`;
+  const link = await createPaymentLink(amountPaise, desc, { name: counterparty.fullName });
+  const transaction = await createDeal(ctx.userId, ctx.eventId, toProfileId, amountPaise, desc, link.url);
+  return NextResponse.json({ transaction });
 }

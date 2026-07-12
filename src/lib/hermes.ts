@@ -52,7 +52,7 @@ export async function getMatches(eventId: string, profileId: string): Promise<Ma
     method: "POST",
     headers: headers(),
     body: JSON.stringify({ event_id: eventId, profile_id: profileId }),
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(58000), // Render free tier can cold-start ~50s
   });
   if (!res.ok) throw new Error(`Hermes matches ${res.status}`);
   const data = await res.json();

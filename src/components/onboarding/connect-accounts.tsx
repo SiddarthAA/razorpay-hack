@@ -1,18 +1,15 @@
 "use client";
 
-import { ArrowRight, Check, Ticket } from "lucide-react";
-import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { ArrowRight, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { GithubIcon, LinkedinIcon, XIcon } from "@/components/social-icons";
+import { LinkedinIcon, XIcon } from "@/components/social-icons";
 import type { WizardData } from "./types";
 
-// Mocked account import. Each provider stores a sample handle in the wizard state.
-const PROVIDERS = [
-  { key: "githubHandle", label: "GitHub", handle: "aarav-sharma", Icon: GithubIcon },
-  { key: "linkedinHandle", label: "LinkedIn", handle: "aarav-sharma", Icon: LinkedinIcon },
-  { key: "twitterHandle", label: "X", handle: "aaravbuilds", Icon: XIcon },
+// Optional social handles the user types in to enrich their profile.
+const SOCIALS = [
+  { key: "linkedinHandle", label: "LinkedIn", prefix: "in/", placeholder: "your-username", Icon: LinkedinIcon },
+  { key: "twitterHandle", label: "X", prefix: "@", placeholder: "yourhandle", Icon: XIcon },
 ] as const;
 
 export function ConnectAccounts({
@@ -21,11 +18,9 @@ export function ConnectAccounts({
   onNext,
 }: {
   data: WizardData;
-  onConnect: (key: keyof WizardData, handle: string) => void;
+  onConnect: (key: keyof WizardData, value: string) => void;
   onNext: () => void;
 }) {
-  const connectedCount = PROVIDERS.filter((p) => data[p.key]).length;
-
   const hasCode = Boolean(data.eventCode.trim());
 
   return (
@@ -66,56 +61,37 @@ export function ConnectAccounts({
       </p>
 
       <div className="space-y-3">
-        {PROVIDERS.map(({ key, label, handle, Icon }) => {
-          const connected = Boolean(data[key]);
-          return (
-            <div
-              key={key}
-              className={cn(
-                "flex items-center gap-3 rounded-xl border bg-secondary/30 p-3.5 transition-colors",
-                connected ? "border-success/40 bg-success/5" : "hover:border-primary/40",
-              )}
+        {SOCIALS.map(({ key, label, prefix, placeholder, Icon }) => (
+          <div key={key} className="rounded-xl border bg-secondary/30 p-3.5">
+            <label
+              htmlFor={key}
+              className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground"
             >
-              <div
-                className={cn(
-                  "grid size-10 shrink-0 place-items-center rounded-lg",
-                  connected ? "bg-success/10 text-success" : "bg-secondary text-foreground",
-                )}
-              >
-                <Icon className="size-5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-mono text-xs uppercase tracking-[0.14em]">{label}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {connected ? `@${data[key]}` : `Import your ${label} profile`}
-                </p>
-              </div>
-              {connected ? (
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.14em] text-success">
-                  <Check className="size-3.5" /> Connected
-                </span>
-              ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-full"
-                  onClick={() => {
-                    onConnect(key, handle);
-                    toast.success(`Imported from ${label}`);
-                  }}
-                >
-                  Connect
-                </Button>
-              )}
+              <Icon className="size-3.5" /> {label} username
+            </label>
+            <div className="mt-2 flex items-center gap-2 rounded-lg border border-border bg-background/60 px-3 transition-colors focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/40">
+              <span className="font-mono text-sm text-primary/60" aria-hidden>
+                {prefix}
+              </span>
+              <Input
+                id={key}
+                value={data[key]}
+                onChange={(e) => onConnect(key, e.target.value)}
+                placeholder={placeholder}
+                autoComplete="off"
+                autoCapitalize="none"
+                className="h-10 border-0 bg-transparent px-0 font-mono text-sm focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent"
+              />
             </div>
-          );
-        })}
+          </div>
+        ))}
       </div>
 
-      <p className="text-center font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-        {connectedCount > 0
-          ? `Agent imported ${connectedCount} ${connectedCount === 1 ? "account" : "accounts"}`
-          : "Optional — your agent can represent you without these"}
+      <p className="flex items-center gap-1.5 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+        <span className="text-primary" aria-hidden>
+          ✦
+        </span>
+        Optional — used to enrich your profile.
       </p>
 
       <div className="flex items-center justify-end gap-3">

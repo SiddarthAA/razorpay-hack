@@ -4,7 +4,6 @@ import type { Profile } from "@/lib/types";
 // comma-separated strings while editing and split into arrays on submit.
 export interface WizardData {
   eventCode: string;
-  githubHandle: string;
   linkedinHandle: string;
   twitterHandle: string;
   fullName: string;
@@ -16,7 +15,6 @@ export interface WizardData {
 
 export const emptyWizardData: WizardData = {
   eventCode: "",
-  githubHandle: "",
   linkedinHandle: "",
   twitterHandle: "",
   fullName: "",
@@ -33,17 +31,23 @@ export function splitList(value: string): string[] {
     .filter(Boolean);
 }
 
+// Strip a leading "@" (and surrounding whitespace) from a social handle.
+function cleanHandle(handle: string): string {
+  return handle.trim().replace(/^@+/, "");
+}
+
 // Build a Profile from the wizard state for the live preview / submit payload.
 export function buildProfile(data: WizardData): Profile {
+  const linkedin = cleanHandle(data.linkedinHandle);
+  const twitter = cleanHandle(data.twitterHandle);
   return {
     id: "preview",
     fullName: data.fullName.trim() || "Your name",
     headline: data.headline.trim() || "One line about you",
     bio: data.intent.trim(),
     persona: "other",
-    githubUrl: data.githubHandle ? `https://github.com/${data.githubHandle}` : undefined,
-    linkedinUrl: data.linkedinHandle ? `https://linkedin.com/in/${data.linkedinHandle}` : undefined,
-    twitterUrl: data.twitterHandle ? `https://x.com/${data.twitterHandle}` : undefined,
+    linkedinUrl: linkedin ? `https://linkedin.com/in/${linkedin}` : undefined,
+    twitterUrl: twitter ? `https://x.com/${twitter}` : undefined,
     offers: splitList(data.offers),
     wants: splitList(data.wants),
     interests: [],
