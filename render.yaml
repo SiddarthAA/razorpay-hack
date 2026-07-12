@@ -1,0 +1,26 @@
+# Render blueprint for the xcty matchmaking service (Docker).
+# Deploy: Render Dashboard -> New -> Blueprint -> pick this repo, or `render blueprint launch`.
+services:
+  - type: web
+    name: xcty-matchmaking
+    runtime: docker
+    rootDir: hermes
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: ALLOWED_ORIGINS
+        value: https://xcty.vercel.app,http://localhost:3000
+      - key: HERMES_API_KEY
+        generateValue: true
+      - key: MATCH_TOP_K
+        value: "8"

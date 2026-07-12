@@ -4,7 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Nav } from "@/components/nav";
 import { Toaster } from "@/components/ui/sonner";
-import { GithubIcon, LinkedinIcon, XIcon } from "@/components/social-icons";
+import { LinkedinIcon, XIcon } from "@/components/social-icons";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -17,7 +17,6 @@ export const metadata: Metadata = {
 };
 
 const SOCIALS = [
-  { href: "https://github.com/SiddarthAA", label: "GitHub", Icon: GithubIcon },
   { href: "https://linkedin.com", label: "LinkedIn", Icon: LinkedinIcon },
   { href: "https://x.com", label: "X", Icon: XIcon },
 ];

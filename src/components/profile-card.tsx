@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { TagList } from "@/components/tag-list";
-import { GithubIcon, LinkedinIcon, XIcon } from "@/components/social-icons";
+import { LinkedinIcon, XIcon } from "@/components/social-icons";
 
 export function ProfileAvatar({ profile, className }: { profile: Profile; className?: string }) {
   return (
@@ -23,7 +23,6 @@ export function ProfileAvatar({ profile, className }: { profile: Profile; classN
 
 function Socials({ profile }: { profile: Profile }) {
   const links = [
-    { href: profile.githubUrl, icon: GithubIcon },
     { href: profile.linkedinUrl, icon: LinkedinIcon },
     { href: profile.twitterUrl, icon: XIcon },
   ].filter((l) => l.href);
