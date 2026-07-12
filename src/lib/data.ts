@@ -1,178 +1,277 @@
-// In-memory data layer: deterministic seed of realistic transactions plus a
-// live store that real (or simulated) payments append to. This is the source of
-// truth for the dashboard. On serverless the seed always renders; live appends
-// persist within a warm instance (swap for Vercel KV / Upstash to make durable).
+// In-memory demo data layer. Source of truth for the base (runs with zero
+// Supabase keys). Swap these accessors for Supabase queries in v0.2 — the API
+// routes and UI stay the same.
 
 import type {
-  Breakdown,
-  Metrics,
-  PaymentMethod,
-  PaymentStatus,
-  Product,
-  RevenuePoint,
+  Connection,
+  EventInfo,
+  EventStats,
+  Match,
+  Profile,
+  Settings,
   Transaction,
 } from "./types";
 
-export const PRODUCTS: Product[] = [
-  { id: "prod_pro", name: "Razor Pro", description: "Advanced analytics + priority support", price: 149900, emoji: "⚡" },
-  { id: "prod_team", name: "Team Plan", description: "Up to 10 seats, shared dashboards", price: 499900, emoji: "👥" },
-  { id: "prod_starter", name: "Starter", description: "Everything you need to begin", price: 49900, emoji: "🚀" },
-  { id: "prod_addon", name: "Extra Credits", description: "10,000 API credits top-up", price: 29900, emoji: "🎟️" },
-];
+export const CURRENT_USER_ID = "me";
 
-// -- deterministic PRNG so demo data is stable per deploy --
-function mulberry32(seed: number) {
-  return function () {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function pick<T>(rng: () => number, weighted: [T, number][]): T {
-  const total = weighted.reduce((s, [, w]) => s + w, 0);
-  let r = rng() * total;
-  for (const [val, w] of weighted) {
-    if ((r -= w) <= 0) return val;
-  }
-  return weighted[0][0];
-}
-
-const FIRST = ["Aarav", "Diya", "Vivaan", "Ananya", "Reyansh", "Isha", "Kabir", "Myra", "Arjun", "Sara", "Ishaan", "Anika", "Vihaan", "Riya", "Aditya", "Zara"];
-const LAST = ["Sharma", "Patel", "Reddy", "Nair", "Iyer", "Gupta", "Menon", "Das", "Rao", "Khan", "Bose", "Mehta"];
-
-const METHOD_WEIGHTS: [PaymentMethod, number][] = [
-  ["upi", 56], ["card", 24], ["netbanking", 12], ["wallet", 8],
-];
-const STATUS_WEIGHTS: [PaymentStatus, number][] = [
-  ["captured", 92], ["failed", 6], ["refunded", 2],
-];
-const AMOUNTS = [49900, 29900, 149900, 499900, 99900, 19900, 79900, 249900];
-
-function generateSeed(): Transaction[] {
-  const rng = mulberry32(20260712);
-  const txns: Transaction[] = [];
-  const now = Date.now();
-  const DAYS = 30;
-  let counter = 1000;
-
-  for (let d = DAYS - 1; d >= 0; d--) {
-    // gentle upward trend + weekend dip for realism
-    const dow = new Date(now - d * 86400000).getDay();
-    const weekend = dow === 0 || dow === 6 ? 0.6 : 1;
-    const trend = 0.7 + (DAYS - d) / DAYS; // ramps 0.7 -> 1.7
-    const perDay = Math.max(1, Math.round((4 + rng() * 6) * weekend * trend));
-    for (let i = 0; i < perDay; i++) {
-      const dayStart = now - d * 86400000;
-      const ts = dayStart - Math.floor(rng() * 86400000);
-      const status = pick(rng, STATUS_WEIGHTS);
-      const first = FIRST[Math.floor(rng() * FIRST.length)];
-      const last = LAST[Math.floor(rng() * LAST.length)];
-      const amount = AMOUNTS[Math.floor(rng() * AMOUNTS.length)];
-      txns.push({
-        id: `pay_${(counter++).toString(36).toUpperCase()}${Math.floor(rng() * 1e6).toString(36).toUpperCase()}`,
-        amount,
-        currency: "INR",
-        status,
-        method: pick(rng, METHOD_WEIGHTS),
-        customer: `${first} ${last}`,
-        email: `${first.toLowerCase()}.${last.toLowerCase()}@example.com`,
-        description: "Razor subscription",
-        createdAt: new Date(ts).toISOString(),
-      });
-    }
-  }
-  return txns.sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
-}
-
-// module-level singletons (survive within a warm serverless instance)
-const g = globalThis as unknown as { __seed?: Transaction[]; __live?: Transaction[] };
-if (!g.__seed) g.__seed = generateSeed();
-if (!g.__live) g.__live = [];
-
-export function getTransactions(): Transaction[] {
-  return [...(g.__live ?? []), ...(g.__seed ?? [])];
-}
-
-export function addTransaction(txn: Transaction): void {
-  g.__live!.unshift(txn);
-}
-
-const METHOD_LABELS: Record<string, string> = {
-  upi: "UPI", card: "Card", netbanking: "Netbanking", wallet: "Wallet",
-};
-const STATUS_LABELS: Record<string, string> = {
-  captured: "Captured", failed: "Failed", refunded: "Refunded",
+export const EVENT: EventInfo = {
+  id: "evt_blrtech_2026",
+  name: "BLR Tech Summit 2026",
+  venue: "KTPO, Whitefield · Bengaluru",
+  startsAt: "2026-07-12T09:00:00+05:30",
+  endsAt: "2026-07-12T18:00:00+05:30",
 };
 
-export function computeMetrics(): Metrics {
-  const txns = getTransactions();
-  const captured = txns.filter((t) => t.status === "captured");
-  const totalRevenue = captured.reduce((s, t) => s + t.amount, 0);
-  const refundedAmount = txns.filter((t) => t.status === "refunded").reduce((s, t) => s + t.amount, 0);
-  const totalTransactions = txns.length;
-  const successRate = totalTransactions ? captured.length / totalTransactions : 0;
-  const avgOrderValue = captured.length ? Math.round(totalRevenue / captured.length) : 0;
+function daysAgo(h: number) {
+  return new Date(Date.now() - h * 3600_000).toISOString();
+}
 
-  // 14-day revenue series
-  const now = Date.now();
-  const series: RevenuePoint[] = [];
-  for (let d = 13; d >= 0; d--) {
-    const day = new Date(now - d * 86400000);
-    const key = day.toISOString().slice(0, 10);
-    const dayTxns = captured.filter((t) => t.createdAt.slice(0, 10) === key);
-    series.push({
-      date: key,
-      revenue: dayTxns.reduce((s, t) => s + t.amount, 0),
-      count: dayTxns.length,
-    });
-  }
+const ME: Profile = {
+  id: CURRENT_USER_ID,
+  fullName: "Sid Anand",
+  headline: "Building an AI matchmaker for events",
+  bio: "Full-stack dev, ex-fintech. Love agents, payments infra, and shipping fast.",
+  company: "Razor",
+  role: "Founder / Engineer",
+  location: "Bengaluru",
+  persona: "founder",
+  githubUrl: "https://github.com/SiddarthAA",
+  offers: ["Next.js builds", "payments integration", "AI agents"],
+  wants: ["design partner", "early users", "GTM advice"],
+  interests: ["agents", "fintech", "devtools"],
+  intent: "Find my first 10 users and a design collaborator.",
+  onboarded: true,
+  online: true,
+  createdAt: daysAgo(30 * 24),
+};
 
-  const methodBreakdown: Breakdown[] = Object.keys(METHOD_LABELS).map((m) => {
-    const rows = captured.filter((t) => t.method === m);
-    return { key: m, label: METHOD_LABELS[m], count: rows.length, revenue: rows.reduce((s, t) => s + t.amount, 0) };
-  }).filter((b) => b.count > 0).sort((a, b) => b.revenue - a.revenue);
+const ATTENDEES: Profile[] = [
+  {
+    id: "att_ria", fullName: "Ria Menon", headline: "Sells n8n & Make automations for ops teams",
+    bio: "I set up no-code automations that save teams 20+ hrs/week. 40+ clients shipped.",
+    company: "FlowForge", role: "Automation consultant", location: "Bengaluru", persona: "freelancer",
+    githubUrl: "https://github.com/riamenon", linkedinUrl: "https://linkedin.com/in/riamenon",
+    offers: ["n8n automations", "workflow audits", "Zapier→n8n migration"],
+    wants: ["SaaS clients", "a technical cofounder"], interests: ["no-code", "ops", "ai"],
+    intent: "Land 3 new automation retainers.", onboarded: true, online: true, createdAt: daysAgo(50),
+  },
+  {
+    id: "att_arjun", fullName: "Arjun Rao", headline: "Seed investor @ Kettle Capital",
+    bio: "Writing ₹25L–₹2Cr cheques into devtools & AI infra. 30 investments, 4 exits.",
+    company: "Kettle Capital", role: "Partner", location: "Mumbai", persona: "investor",
+    linkedinUrl: "https://linkedin.com/in/arjunrao", twitterUrl: "https://x.com/arjunrao",
+    offers: ["seed capital", "GTM intros", "hiring help"], wants: ["AI infra founders", "devtools startups"],
+    interests: ["devtools", "ai-infra", "payments"], intent: "Meet 5 pre-seed founders in AI infra.",
+    onboarded: true, online: true, createdAt: daysAgo(120),
+  },
+  {
+    id: "att_neha", fullName: "Neha Kapoor", headline: "Product designer, ex-Razorpay",
+    bio: "I design fintech products people trust. Shipped checkout flows used by millions.",
+    company: "Freelance", role: "Product Designer", location: "Bengaluru", persona: "designer",
+    linkedinUrl: "https://linkedin.com/in/nehakapoor",
+    offers: ["product design", "design systems", "checkout UX"], wants: ["a founding-designer role", "equity gigs"],
+    interests: ["fintech", "design-systems", "ux"], intent: "Find a founding-designer opportunity.",
+    onboarded: true, online: true, createdAt: daysAgo(80),
+  },
+  {
+    id: "att_vikram", fullName: "Vikram Shetty", headline: "Backend engineer, distributed systems",
+    bio: "Scaled payments at 10k TPS. Go, Rust, Kafka. Looking for a hard problem.",
+    company: "StreamPay", role: "Staff Engineer", location: "Hyderabad", persona: "engineer",
+    githubUrl: "https://github.com/vikramshetty",
+    offers: ["backend architecture", "scaling advice", "code reviews"], wants: ["a founder to build with", "AI side-projects"],
+    interests: ["distributed-systems", "payments", "rust"], intent: "Find a cofounder for a payments idea.",
+    onboarded: true, online: false, createdAt: daysAgo(65),
+  },
+  {
+    id: "att_ananya", fullName: "Ananya Iyer", headline: "Founder @ LeadLoop (AI SDR)",
+    bio: "Building an AI sales-dev-rep. ₹40L ARR, 12 people. Hiring + raising.",
+    company: "LeadLoop", role: "CEO", location: "Bengaluru", persona: "founder",
+    linkedinUrl: "https://linkedin.com/in/ananyaiyer", twitterUrl: "https://x.com/ananyai",
+    offers: ["SaaS GTM playbook", "hiring referrals"], wants: ["Series A intros", "senior React engineer"],
+    interests: ["ai-sales", "gtm", "saas"], intent: "Meet Series A investors and senior engineers.",
+    onboarded: true, online: true, createdAt: daysAgo(200),
+  },
+  {
+    id: "att_karthik", fullName: "Karthik Nair", headline: "Indie hacker · Chrome extensions",
+    bio: "$8k MRR across 3 extensions. Solo. Great at distribution and SEO.",
+    company: "Solo", role: "Indie founder", location: "Kochi", persona: "founder",
+    githubUrl: "https://github.com/karthiknair", twitterUrl: "https://x.com/karthikbuilds",
+    offers: ["distribution advice", "SEO", "extension dev"], wants: ["a marketing cofounder", "API partners"],
+    interests: ["indie-hacking", "seo", "growth"], intent: "Find distribution partnerships.",
+    onboarded: true, online: true, createdAt: daysAgo(45),
+  },
+  {
+    id: "att_priya", fullName: "Priya Deshmukh", headline: "DevRel @ VectorDB Inc",
+    bio: "I help devs build with vector search. Talks, demos, docs. Big community.",
+    company: "VectorDB Inc", role: "Head of DevRel", location: "Pune", persona: "other",
+    linkedinUrl: "https://linkedin.com/in/priyadeshmukh", twitterUrl: "https://x.com/priyadev",
+    offers: ["community reach", "conference slots", "RAG advice"], wants: ["AI startups to feature", "demo apps"],
+    interests: ["rag", "devrel", "community"], intent: "Find AI apps to spotlight.",
+    onboarded: true, online: true, createdAt: daysAgo(95),
+  },
+  {
+    id: "att_rahul", fullName: "Rahul Verma", headline: "Freelance React/Next.js dev",
+    bio: "Ship polished frontends fast. 6 yrs, 30+ projects. Available for contracts.",
+    company: "Freelance", role: "Frontend Engineer", location: "Delhi", persona: "freelancer",
+    githubUrl: "https://github.com/rahulverma",
+    offers: ["React/Next.js dev", "UI implementation", "perf audits"], wants: ["contract work", "a product to join"],
+    interests: ["react", "frontend", "webperf"], intent: "Book my next 2 contracts.",
+    onboarded: true, online: false, createdAt: daysAgo(38),
+  },
+  {
+    id: "att_meera", fullName: "Meera Krishnan", headline: "Growth marketer for B2B SaaS",
+    bio: "Took 2 startups from ₹0→₹1Cr ARR. Paid, content, lifecycle.",
+    company: "Freelance", role: "Growth Lead", location: "Bengaluru", persona: "other",
+    linkedinUrl: "https://linkedin.com/in/meerak",
+    offers: ["growth strategy", "paid ads setup", "lifecycle emails"], wants: ["SaaS founders", "a full-time role"],
+    interests: ["growth", "b2b", "saas"], intent: "Meet founders who need growth help.",
+    onboarded: true, online: true, createdAt: daysAgo(70),
+  },
+  {
+    id: "att_dev", fullName: "Dev Patel", headline: "CS student · ML enthusiast",
+    bio: "Final-year, built 3 hackathon-winning AI apps. Looking for internships.",
+    company: "IIT Hyderabad", role: "Student", location: "Hyderabad", persona: "student",
+    githubUrl: "https://github.com/devpatel",
+    offers: ["ML prototyping", "energy + late nights"], wants: ["internship", "mentorship"],
+    interests: ["ml", "hackathons", "research"], intent: "Land an AI internship.",
+    onboarded: true, online: true, createdAt: daysAgo(20),
+  },
+  {
+    id: "att_sana", fullName: "Sana Sheikh", headline: "Founder @ PayKit (payments API)",
+    bio: "Developer-first payments orchestration. Live in 3 countries. Raising seed.",
+    company: "PayKit", role: "CEO", location: "Bengaluru", persona: "founder",
+    linkedinUrl: "https://linkedin.com/in/sanasheikh", githubUrl: "https://github.com/sanasheikh",
+    offers: ["payments API credits", "fintech intros"], wants: ["seed investors", "design partners"],
+    interests: ["payments", "fintech", "api"], intent: "Close my seed round.",
+    onboarded: true, online: true, createdAt: daysAgo(150),
+  },
+  {
+    id: "att_imran", fullName: "Imran Q", headline: "AI automations agency owner",
+    bio: "We build custom GPT + n8n workflows for enterprises. 8-person team.",
+    company: "Nexus AI", role: "Founder", location: "Bengaluru", persona: "founder",
+    linkedinUrl: "https://linkedin.com/in/imranq",
+    offers: ["enterprise AI builds", "subcontracting work"], wants: ["freelance builders", "referral partners"],
+    interests: ["automation", "enterprise", "ai"], intent: "Recruit freelance builders and partners.",
+    onboarded: true, online: false, createdAt: daysAgo(110),
+  },
+];
 
-  const statusBreakdown: Breakdown[] = Object.keys(STATUS_LABELS).map((s) => {
-    const rows = txns.filter((t) => t.status === s);
-    return { key: s, label: STATUS_LABELS[s], count: rows.length, revenue: rows.reduce((sum, t) => sum + t.amount, 0) };
-  }).filter((b) => b.count > 0);
+// ---- mutable store (survives within a warm process) ----
+type Store = {
+  me: Profile;
+  attendees: Profile[];
+  settings: Settings;
+  matches: Match[];
+  connections: Connection[];
+  transactions: Transaction[];
+};
 
-  // deltas: last 7 days vs prior 7 days
-  const wk = (from: number, to: number) => {
-    const lo = now - from * 86400000;
-    const hi = now - to * 86400000;
-    return txns.filter((t) => {
-      const ts = +new Date(t.createdAt);
-      return ts >= lo && ts < hi;
-    });
+function buildStore(): Store {
+  const byId = (id: string) => ATTENDEES.find((a) => a.id === id)!;
+  const settings: Settings = {
+    autoApprove: false,
+    autoApproveLimitPaise: 200000,
+    spendLimitPaise: 1000000,
+    discoverable: true,
   };
-  const cur = wk(7, 0);
-  const prev = wk(14, 7);
-  const rev = (arr: Transaction[]) => arr.filter((t) => t.status === "captured").reduce((s, t) => s + t.amount, 0);
-  const rate = (arr: Transaction[]) => (arr.length ? arr.filter((t) => t.status === "captured").length / arr.length : 0);
-  const aov = (arr: Transaction[]) => {
-    const c = arr.filter((t) => t.status === "captured");
-    return c.length ? rev(arr) / c.length : 0;
-  };
-  const pctChange = (a: number, b: number) => (b === 0 ? (a > 0 ? 100 : 0) : ((a - b) / b) * 100);
-
-  return {
-    totalRevenue,
-    totalTransactions,
-    successRate,
-    avgOrderValue,
-    refundedAmount,
-    revenueSeries: series,
-    methodBreakdown,
-    statusBreakdown,
-    deltas: {
-      revenue: pctChange(rev(cur), rev(prev)),
-      transactions: pctChange(cur.length, prev.length),
-      successRate: pctChange(rate(cur), rate(prev)),
-      avgOrderValue: pctChange(aov(cur), aov(prev)),
+  const matches: Match[] = [
+    {
+      id: "match_1", otherProfileId: "att_ria", otherProfile: byId("att_ria"), score: 94,
+      rationale: "Ria sells n8n automations and you want to move faster on ops — she can automate your onboarding while you help her land SaaS clients.",
+      suggestedAction: { type: "transaction", label: "Buy an n8n automation setup", amountPaise: 1500000, description: "Automate lead capture → CRM → welcome flow" },
+      status: "pending", createdAt: daysAgo(1),
     },
+    {
+      id: "match_2", otherProfileId: "att_neha", otherProfile: byId("att_neha"), score: 91,
+      rationale: "You want a design collaborator; Neha is ex-Razorpay looking for a founding-designer role. Strong fit for equity work.",
+      suggestedAction: { type: "intro", label: "Set up a coffee chat" },
+      status: "pending", createdAt: daysAgo(1),
+    },
+    {
+      id: "match_3", otherProfileId: "att_arjun", otherProfile: byId("att_arjun"), score: 88,
+      rationale: "Arjun invests in AI infra & devtools at pre-seed — exactly your stage. He wants to meet founders like you.",
+      suggestedAction: { type: "intro", label: "Request a 15-min pitch slot" },
+      status: "pending", createdAt: daysAgo(2),
+    },
+    {
+      id: "match_4", otherProfileId: "att_rahul", otherProfile: byId("att_rahul"), score: 82,
+      rationale: "Rahul is a freelance Next.js dev available for contracts — useful if you need to parallelize the build.",
+      suggestedAction: { type: "service", label: "Discuss a build contract" },
+      status: "pending", createdAt: daysAgo(3),
+    },
+    {
+      id: "match_5", otherProfileId: "att_priya", otherProfile: byId("att_priya"), score: 79,
+      rationale: "Priya runs DevRel at VectorDB and wants AI apps to spotlight — a channel for your first users.",
+      suggestedAction: { type: "intro", label: "Pitch a demo feature" },
+      status: "pending", createdAt: daysAgo(3),
+    },
+  ];
+  const connections: Connection[] = [
+    { id: "conn_1", otherProfile: byId("att_ananya"), connectedAt: daysAgo(4), note: "Swapped GTM notes." },
+    { id: "conn_2", otherProfile: byId("att_karthik"), connectedAt: daysAgo(6), note: "Talking distribution." },
+    { id: "conn_3", otherProfile: byId("att_sana"), connectedAt: daysAgo(9) },
+  ];
+  const transactions: Transaction[] = [
+    { id: "txn_1", direction: "outgoing", counterparty: byId("att_ria"), amountPaise: 500000, description: "Discovery call + workflow audit", status: "captured", createdAt: daysAgo(5) },
+    { id: "txn_2", direction: "incoming", counterparty: byId("att_dev"), amountPaise: 250000, description: "ML prototype for demo", status: "captured", createdAt: daysAgo(7) },
+    { id: "txn_3", direction: "outgoing", counterparty: byId("att_neha"), amountPaise: 800000, description: "Landing page redesign", status: "pending", createdAt: daysAgo(1) },
+  ];
+  return { me: { ...ME }, attendees: [...ATTENDEES], settings, matches, connections, transactions };
+}
+
+const g = globalThis as unknown as { __razorStore?: Store };
+if (!g.__razorStore) g.__razorStore = buildStore();
+const store = g.__razorStore;
+
+// ---- accessors ----
+export const getEvent = (): EventInfo => EVENT;
+export const getCurrentProfile = (): Profile => store.me;
+export const getAttendees = (): Profile[] => store.attendees.filter((a) => a.id !== store.me.id);
+export const getProfile = (id: string): Profile | undefined =>
+  id === store.me.id ? store.me : store.attendees.find((a) => a.id === id);
+export const getSettings = (): Settings => store.settings;
+export const getMatches = (): Match[] => store.matches;
+export const getConnections = (): Connection[] => store.connections;
+export const getTransactions = (): Transaction[] => store.transactions;
+
+export function updateProfile(patch: Partial<Profile>): Profile {
+  store.me = { ...store.me, ...patch, id: store.me.id };
+  return store.me;
+}
+
+export function updateSettings(patch: Partial<Settings>): Settings {
+  store.settings = { ...store.settings, ...patch };
+  return store.settings;
+}
+
+export function setMatchStatus(id: string, status: Match["status"]): Match | undefined {
+  const match = store.matches.find((m) => m.id === id);
+  if (!match) return undefined;
+  match.status = status;
+  if (status === "approved" && !store.connections.some((c) => c.otherProfile.id === match.otherProfileId)) {
+    store.connections.unshift({
+      id: `conn_${Date.now().toString(36)}`,
+      otherProfile: match.otherProfile,
+      connectedAt: new Date().toISOString(),
+    });
+  }
+  return match;
+}
+
+export function addTransaction(txn: Transaction): Transaction {
+  store.transactions.unshift(txn);
+  return txn;
+}
+
+export function getStats(): EventStats {
+  const attendees = store.attendees.length + 1;
+  const online = store.attendees.filter((a) => a.online).length + (store.me.online ? 1 : 0);
+  const captured = store.transactions.filter((t) => t.status === "captured");
+  return {
+    attendees,
+    online,
+    connectionsMade: store.connections.length,
+    dealsClosed: captured.length,
+    gmvPaise: captured.reduce((s, t) => s + t.amountPaise, 0),
   };
 }

@@ -9,8 +9,9 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Razor · Payments, Analytics & AI Copilot",
-  description: "A Razorpay-powered checkout, live revenue dashboard, and Hermes AI payments copilot.",
+  title: "Razor · AI matchmaker for tech events",
+  description:
+    "Every attendee gets an AI agent. Agents meet, match, and broker connections and Razorpay deals — so you meet the people worth meeting.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

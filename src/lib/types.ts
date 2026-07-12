@@ -1,86 +1,117 @@
-// Core domain types shared across the app (frontend + BFF).
+// Core domain types for Razor — an AI-agent matchmaker for tech events.
 
-export type PaymentMethod = "upi" | "card" | "netbanking" | "wallet";
+export type Persona =
+  | "founder"
+  | "freelancer"
+  | "investor"
+  | "engineer"
+  | "designer"
+  | "student"
+  | "other";
 
-export type PaymentStatus = "captured" | "failed" | "refunded";
+export interface Profile {
+  id: string;
+  fullName: string;
+  headline: string;
+  bio: string;
+  avatarUrl?: string;
+  company?: string;
+  role?: string;
+  location?: string;
+  persona: Persona;
+  githubUrl?: string;
+  linkedinUrl?: string;
+  twitterUrl?: string;
+  /** What this person can provide. */
+  offers: string[];
+  /** What this person is looking for. */
+  wants: string[];
+  interests: string[];
+  /** Why they're at the event. */
+  intent: string;
+  onboarded: boolean;
+  online: boolean;
+  createdAt: string;
+}
+
+export interface Settings {
+  autoApprove: boolean;
+  autoApproveLimitPaise: number;
+  spendLimitPaise: number;
+  discoverable: boolean;
+}
+
+export type SuggestedActionType = "intro" | "service" | "transaction";
+
+export interface SuggestedAction {
+  type: SuggestedActionType;
+  /** Human-facing label, e.g. "Buy n8n automation setup". */
+  label: string;
+  amountPaise?: number;
+  description?: string;
+}
+
+export type MatchStatus = "pending" | "approved" | "declined";
+
+export interface Match {
+  id: string;
+  otherProfileId: string;
+  /** Embedded for convenient rendering. */
+  otherProfile: Profile;
+  /** 0–100. */
+  score: number;
+  rationale: string;
+  suggestedAction: SuggestedAction;
+  status: MatchStatus;
+  createdAt: string;
+}
+
+export interface Connection {
+  id: string;
+  otherProfile: Profile;
+  connectedAt: string;
+  note?: string;
+}
+
+export type TransactionStatus = "pending" | "captured" | "refunded" | "failed";
 
 export interface Transaction {
   id: string;
-  /** Amount in the smallest currency unit (paise for INR). */
-  amount: number;
-  currency: string;
-  status: PaymentStatus;
-  method: PaymentMethod;
-  customer: string;
-  email: string;
+  direction: "outgoing" | "incoming";
+  counterparty: Profile;
+  amountPaise: number;
   description: string;
-  /** ISO 8601 timestamp. */
+  status: TransactionStatus;
+  paymentUrl?: string;
   createdAt: string;
-  /** True when produced by simulate-mode (no real Razorpay keys). */
-  simulated?: boolean;
 }
 
-export interface RevenuePoint {
-  date: string; // YYYY-MM-DD
-  revenue: number; // paise
-  count: number;
-}
-
-export interface Breakdown {
-  key: string;
-  label: string;
-  count: number;
-  revenue: number; // paise
-}
-
-export interface Metrics {
-  totalRevenue: number; // paise
-  totalTransactions: number;
-  successRate: number; // 0..1
-  avgOrderValue: number; // paise
-  refundedAmount: number; // paise
-  revenueSeries: RevenuePoint[];
-  methodBreakdown: Breakdown[];
-  statusBreakdown: Breakdown[];
-  /** Percentage change vs the prior period, for headline KPIs. */
-  deltas: {
-    revenue: number;
-    transactions: number;
-    successRate: number;
-    avgOrderValue: number;
-  };
-}
-
-export interface Product {
+export interface EventInfo {
   id: string;
   name: string;
-  description: string;
-  /** Price in paise. */
-  price: number;
-  emoji: string;
+  venue: string;
+  startsAt: string;
+  endsAt: string;
 }
 
-// ---- Agent (Hermes) contract types ----
+export interface EventStats {
+  attendees: number;
+  online: number;
+  connectionsMade: number;
+  dealsClosed: number;
+  gmvPaise: number;
+}
 
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
 }
 
-/** An action the agent brain proposes; the Next BFF executes safe ones. */
-export interface AgentAction {
-  type: "create_payment_link" | "none";
-  amount?: number; // paise
-  currency?: string;
-  description?: string;
-  customer?: string;
-}
+// ---- Hermes ingest/match contract ----
 
-export interface AgentResult {
-  reply: string;
-  actions?: AgentAction[];
-  /** Results of actions the BFF executed (e.g. a created payment link URL). */
-  executed?: { type: string; summary: string; url?: string }[];
-  /** Which brain answered: real Hermes, local Anthropic fallback, or heuristic. */
-  source: "hermes" | "anthropic" | "mock";
+export interface MatchResult {
+  otherProfileId: string;
+  score: number;
+  rationale: string;
+  suggestedAction: SuggestedAction;
 }

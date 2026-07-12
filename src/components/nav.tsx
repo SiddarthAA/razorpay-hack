@@ -3,15 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, ShoppingBag, Bot, Menu } from "lucide-react";
+import { Users, Handshake, Settings, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const LINKS = [
-  { href: "/", label: "Store", icon: ShoppingBag },
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/agent", label: "Agent", icon: Bot },
+  { href: "/", label: "Overview", icon: Users },
+  { href: "/connections", label: "Connections", icon: Handshake },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 function useActive() {
