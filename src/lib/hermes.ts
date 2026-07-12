@@ -58,3 +58,49 @@ export async function getMatches(eventId: string, profileId: string): Promise<Ma
   const data = await res.json();
   return (data.matches ?? []) as MatchResult[];
 }
+
+export interface GuardVerdict {
+  allowed: boolean;
+  decision: "allow" | "renegotiated" | "deny";
+  /** Amount to actually charge — capped to the user's limit if it was over. */
+  amountPaise: number;
+  reason: string;
+}
+
+/**
+ * FailproofAI guardrail on a proposed payment — enforced OUTSIDE the model, via
+ * the brain's fast /guard endpoint (no LLM, ~1s). Over-limit payments come back
+ * `renegotiated` with amountPaise capped to the user's limit; data/category
+ * breaches come back `allowed:false`. Fail-open (allow) when HERMES_BASE_URL is
+ * unset or the brain is unreachable, so checkout never hard-breaks.
+ */
+export async function guardPayment(
+  amountPaise: number,
+  spendLimitPaise?: number,
+  extra?: { sharesData?: string[]; category?: string },
+): Promise<GuardVerdict> {
+  if (!BASE_URL) return { allowed: true, decision: "allow", amountPaise, reason: "" };
+  try {
+    const res = await fetch(`${BASE_URL}/guard`, {
+      method: "POST",
+      headers: headers(),
+      body: JSON.stringify({
+        amount_paise: amountPaise,
+        spend_limit_paise: spendLimitPaise,
+        shares_data: extra?.sharesData ?? [],
+        category: extra?.category ?? "",
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return { allowed: true, decision: "allow", amountPaise, reason: "" };
+    const d = await res.json();
+    return {
+      allowed: Boolean(d.allowed),
+      decision: (d.decision ?? "allow") as GuardVerdict["decision"],
+      amountPaise: typeof d.amount_paise === "number" ? d.amount_paise : amountPaise,
+      reason: d.reason ?? "",
+    };
+  } catch {
+    return { allowed: true, decision: "allow", amountPaise, reason: "" };
+  }
+}
