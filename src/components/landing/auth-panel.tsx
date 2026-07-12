@@ -11,10 +11,10 @@ const fieldLabel = "font-mono text-[11px] uppercase tracking-[0.16em] text-muted
 
 type AuthPanelProps = {
   demo: boolean;
-  email: string;
+  username: string;
   password: string;
   loading: boolean;
-  onEmailChange: (value: string) => void;
+  onUsernameChange: (value: string) => void;
   onPasswordChange: (value: string) => void;
   onSignIn: () => void;
   onSignUp: () => void;
@@ -27,10 +27,10 @@ type AuthPanelProps = {
 // all auth logic lives in the page and is wired through these callbacks.
 export function AuthPanel({
   demo,
-  email,
+  username,
   password,
   loading,
-  onEmailChange,
+  onUsernameChange,
   onPasswordChange,
   onSignIn,
   onSignUp,
@@ -77,15 +77,17 @@ export function AuthPanel({
                 </TabsList>
                 <div className="mt-4 space-y-3">
                   <div className="space-y-1.5">
-                    <Label htmlFor="email" className={fieldLabel}>
-                      Email
+                    <Label htmlFor="username" className={fieldLabel}>
+                      Username
                     </Label>
                     <Input
-                      id="email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => onEmailChange(e.target.value)}
-                      placeholder="you@example.com"
+                      id="username"
+                      type="text"
+                      autoCapitalize="none"
+                      autoComplete="username"
+                      value={username}
+                      onChange={(e) => onUsernameChange(e.target.value)}
+                      placeholder="pick a username"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -102,12 +104,12 @@ export function AuthPanel({
                   </div>
                 </div>
                 <TabsContent value="signin" className="mt-4">
-                  <Button className="w-full rounded-full" onClick={onSignIn} disabled={loading || !email || !password}>
+                  <Button className="w-full rounded-full" onClick={onSignIn} disabled={loading || !username || !password}>
                     {loading ? <Loader2 className="size-4 animate-spin" /> : null} Sign in
                   </Button>
                 </TabsContent>
                 <TabsContent value="signup" className="mt-4">
-                  <Button className="w-full rounded-full" onClick={onSignUp} disabled={loading || !email || !password}>
+                  <Button className="w-full rounded-full" onClick={onSignUp} disabled={loading || !username || !password}>
                     {loading ? <Loader2 className="size-4 animate-spin" /> : null} Create account
                   </Button>
                 </TabsContent>
