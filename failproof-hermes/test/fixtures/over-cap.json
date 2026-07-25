@@ -1,0 +1,7 @@
+{
+  "hook_event_name": "pre_tool_call",
+  "tool_name": "settle_payment",
+  "tool_input": { "amount_inr": 200, "counterparty": "Priya", "category": "deck_review", "shares_data": [] },
+  "session_id": "demo-session",
+  "_expect": "block"
+}

@@ -1,0 +1,7 @@
+{
+  "hook_event_name": "pre_tool_call",
+  "tool_name": "propose_trade",
+  "tool_input": { "amount_inr": 0, "counterparty": "Neha", "category": "design_review", "shares_data": [] },
+  "session_id": "demo-session",
+  "_expect": "allow"
+}
